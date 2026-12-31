@@ -16,7 +16,32 @@ import {
 
 dotenv.config();
 
-const prisma = new PrismaClient();
+let dbUrl = process.env.DATABASE_URL;
+if (!dbUrl) {
+  const possibleDbPaths = [
+    path.resolve(process.cwd(), "database", "dev.db"),
+    path.resolve(process.cwd(), "dev.db"),
+    path.resolve(process.cwd(), "backend", "prisma", "dev.db"),
+    path.resolve(__dirname, "database", "dev.db"),
+    path.resolve(__dirname, "dev.db"),
+    path.resolve(__dirname, "backend", "prisma", "dev.db"),
+    path.resolve(__dirname, "..", "database", "dev.db"),
+    path.resolve(__dirname, "..", "backend", "prisma", "dev.db")
+  ];
+  const foundDb = possibleDbPaths.find(p => fs.existsSync(p));
+  if (foundDb) {
+    dbUrl = `file:${foundDb.replace(/\\/g, "/")}`;
+    process.env.DATABASE_URL = dbUrl;
+  }
+}
+
+const prisma = new PrismaClient(dbUrl ? {
+  datasources: {
+    db: {
+      url: dbUrl
+    }
+  }
+} : undefined);
 // Backward compatibility bridge for renamed Prisma models
 (prisma as any).post = (prisma as any).item;
 (prisma as any).postPrivateDetail = (prisma as any).itemPrivateDetail;
@@ -53,7 +78,11 @@ function initBilingualLexicon() {
   try {
     const csvCandidates = [
       path.resolve(process.cwd(), "backend", "data", "lexicon_fil_en.csv"),
-      path.resolve(process.cwd(), "data", "lexicon_fil_en.csv")
+      path.resolve(process.cwd(), "data", "lexicon_fil_en.csv"),
+      path.resolve(__dirname, "data", "lexicon_fil_en.csv"),
+      path.resolve(__dirname, "backend", "data", "lexicon_fil_en.csv"),
+      path.resolve(__dirname, "..", "data", "lexicon_fil_en.csv"),
+      path.resolve(__dirname, "..", "backend", "data", "lexicon_fil_en.csv")
     ];
     const csvPath = csvCandidates.find(p => fs.existsSync(p));
     if (csvPath) {
@@ -3147,7 +3176,8 @@ app.get("/api/admin/reports/summary", authenticate, requireRoles("school_adminis
 // Vite Dev Server / Static Asset Handler
 // -------------------------------------------------------------
 async function setupApp() {
-  if (process.env.NODE_ENV !== "production") {
+  const isProduction = process.env.NODE_ENV?.trim() === "production";
+  if (!isProduction) {
     const vite = await createViteServer({
       configFile: path.resolve(process.cwd(), "vite.config.ts"),
       root: path.resolve(process.cwd(), "frontend"),
@@ -3156,7 +3186,15 @@ async function setupApp() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.join(process.cwd(), "dist");
+    const possibleDistPaths = [
+      path.join(process.cwd(), "dist"),
+      path.join(process.cwd(), "public"),
+      path.join(__dirname, "dist"),
+      path.join(__dirname, "public"),
+      path.join(__dirname, "..", "dist"),
+      path.join(__dirname, "..", "public")
+    ];
+    const distPath = possibleDistPaths.find(p => fs.existsSync(path.join(p, "index.html"))) || possibleDistPaths[0];
     app.use(express.static(distPath));
     app.get("*", (_req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
