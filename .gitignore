@@ -12,3 +12,6 @@ __pycache__/
 *.db.audit_backup*
 *.joblib.bak*
 .pytest_cache/
+BalikHub-Portable/
+BalikHub-USB/
+BalikHub-App/

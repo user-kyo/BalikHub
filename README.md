@@ -11,6 +11,28 @@ A modern, privacy-focused lost-and-found management platform designed for school
 
 ---
 
+## 📂 Project Organization
+
+This repository is cleanly divided into two folders:
+
+```text
+├── 📁 BalikHub-App/      # Standalone executable application (run directly from USB or PC)
+│   ├── BalikHub.exe     # One-click Windows launcher (starts server & opens browser)
+│   ├── Start-BalikHub.bat # Alternative console launcher (for debugging)
+│   ├── database/        # SQLite database (dev.db, keeps data saved)
+│   ├── app/             # Pre-built server and web assets
+│   └── runtime/         # Self-contained Node.js engine (zero install required)
+│
+└── 📁 SourceCode/        # Complete development source code
+    ├── backend/         # Express server, API routes, transitions & Prisma
+    ├── frontend/        # React 19, TypeScript components & Tailwind styles
+    ├── scripts/         # Packaging tools and launcher source code
+    ├── package.json     # Scripts and dependencies
+    └── vite.config.ts   # Vite frontend bundler configuration
+```
+
+---
+
 ## 📌 Overview
 
 Traditional lost-and-found setups rely on physical logbooks or public social media posts. This often results in unclaimed belongings, false claims, and accidental exposure of private information (such as student IDs, phone numbers, or card details).
